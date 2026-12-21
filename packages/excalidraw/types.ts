@@ -1135,6 +1135,10 @@ export interface ExcalidrawProps {
     element: NonDeleted<ExcalidrawEmbeddableElement>,
     appState: AppState,
   ) => JSX.Element | null;
+  /** Return true to handle a double-click on an embeddable (skips activating it). */
+  onEmbeddableDoubleClick?: (
+    element: NonDeleted<ExcalidrawEmbeddableElement>,
+  ) => boolean | void;
   aiEnabled?: boolean;
   showDeprecatedFonts?: boolean;
   /**

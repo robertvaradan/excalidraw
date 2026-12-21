@@ -431,6 +431,21 @@ export const getEmbedLink = (
   };
 };
 
+/**
+ * Markdown cards are embeddables whose `link` is this marker. The Markdown
+ * source is kept as plain text in `customData.markdown`; the host app draws it
+ * (see `renderEmbeddable`).
+ */
+export const MARKDOWN_CARD_LINK = "markdown://card";
+
+export const isMarkdownCardElement = (
+  element: { type: string; link?: string | null } | null | undefined,
+): boolean =>
+  !!element &&
+  element.type === "embeddable" &&
+  typeof element.link === "string" &&
+  element.link.startsWith("markdown://");
+
 export const createPlaceholderEmbeddableLabel = (
   element: ExcalidrawIframeLikeElement,
   renderEnvironment?: RenderEnvironment,
@@ -438,6 +453,12 @@ export const createPlaceholderEmbeddableLabel = (
   let text: string;
   if (isIframeElement(element)) {
     text = "IFrame element";
+  } else if (
+    isMarkdownCardElement(element) &&
+    typeof element.customData?.markdown === "string"
+  ) {
+    // exports can't draw the HTML card: show its Markdown source as text
+    text = element.customData.markdown.slice(0, 600) || "Markdown card";
   } else {
     text =
       !element.link || element?.link === "" ? "Empty Web-Embed" : element.link;

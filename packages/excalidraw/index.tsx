@@ -114,6 +114,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     children,
     validateEmbeddable,
     renderEmbeddable,
+    onEmbeddableDoubleClick,
     aiEnabled,
     showDeprecatedFonts,
     fontProviders,
@@ -260,6 +261,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           onDuplicate={onDuplicate}
           validateEmbeddable={validateEmbeddable}
           renderEmbeddable={renderEmbeddable}
+          onEmbeddableDoubleClick={onEmbeddableDoubleClick}
           aiEnabled={aiEnabled !== false}
           showDeprecatedFonts={showDeprecatedFonts}
           fontProviders={fontProviders}

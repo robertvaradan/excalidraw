@@ -15,6 +15,7 @@ import { LanguageList } from "../app-language/LanguageList";
 import { isExcalidrawPlusSignedUser } from "../app_constants";
 
 import { saveDebugState } from "./DebugCanvas";
+import { MarkdownMenuItems } from "./MarkdownCards";
 import { ServerDocsMenuItems } from "./ServerDocs";
 
 export const AppMainMenu: React.FC<{
@@ -28,6 +29,7 @@ export const AppMainMenu: React.FC<{
   return (
     <MainMenu>
       <ServerDocsMenuItems />
+      <MarkdownMenuItems />
       <MainMenu.Separator />
       <MainMenu.DefaultItems.LoadScene />
       <MainMenu.DefaultItems.SaveToActiveFile />

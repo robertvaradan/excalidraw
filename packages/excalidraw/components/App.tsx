@@ -120,6 +120,7 @@ import {
   isFrameLikeElement,
   isImageElement,
   isEmbeddableElement,
+  isMarkdownCardElement,
   isInitializedImageElement,
   isLinearElement,
   isLinearElementType,
@@ -1450,6 +1451,10 @@ class App extends React.Component<AppProps, AppState> {
    * is still in progress (the partial content is render-only).
    */
   private isIframeLikeInteractive(element: ExcalidrawElement): boolean {
+    // Markdown cards are drawn by the host app and never "activated"
+    if (isMarkdownCardElement(element)) {
+      return false;
+    }
     if (isIframeElement(element)) {
       const data =
         element.customData?.generationData ??
@@ -6498,6 +6503,12 @@ class App extends React.Component<AppProps, AppState> {
       const hitElement = this.getElementAtPosition(sceneX, sceneY);
 
       if (isIframeLikeElement(hitElement)) {
+        if (
+          isEmbeddableElement(hitElement) &&
+          this.props.onEmbeddableDoubleClick?.(hitElement) === true
+        ) {
+          return;
+        }
         if (this.isIframeLikeInteractive(hitElement)) {
           this.setState({
             activeEmbeddable: { element: hitElement, state: "active" },

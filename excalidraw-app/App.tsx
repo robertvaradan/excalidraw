@@ -101,6 +101,12 @@ import Collab, {
 } from "./collab/Collab";
 import { AppFooter } from "./components/AppFooter";
 import { AppMainMenu } from "./components/AppMainMenu";
+import {
+  MarkdownCardsHost,
+  handleMarkdownDoubleClick,
+  renderMarkdownEmbeddable,
+  validateMarkdownEmbeddable,
+} from "./components/MarkdownCards";
 import { ServerDocsBadge } from "./components/ServerDocs";
 import { AppWelcomeScreen } from "./components/AppWelcomeScreen";
 import {
@@ -968,6 +974,9 @@ const ExcalidrawWrapper = () => {
         userToFollow={userToFollow}
         onChange={onChange}
         onExport={onExport}
+        validateEmbeddable={validateMarkdownEmbeddable}
+        renderEmbeddable={renderMarkdownEmbeddable}
+        onEmbeddableDoubleClick={handleMarkdownDoubleClick}
         initialData={initialStatePromiseRef.current.promise}
         isCollaborating={isCollaborating}
         onPointerUpdate={collabAPI?.onPointerUpdate}
@@ -1052,6 +1061,7 @@ const ExcalidrawWrapper = () => {
           </Region>
         )}
         <ServerDocsBadge />
+        <MarkdownCardsHost />
         <AppMainMenu
           onCollabDialogOpen={onCollabDialogOpen}
           isCollaborating={isCollaborating}

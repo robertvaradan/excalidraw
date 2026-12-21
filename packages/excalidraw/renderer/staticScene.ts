@@ -6,7 +6,10 @@ import {
   throttleRAF,
 } from "@excalidraw/common";
 import { isElementLink } from "@excalidraw/element";
-import { createPlaceholderEmbeddableLabel } from "@excalidraw/element";
+import {
+  createPlaceholderEmbeddableLabel,
+  isMarkdownCardElement,
+} from "@excalidraw/element";
 import { getBoundTextElement } from "@excalidraw/element";
 import {
   isEmbeddableElement,
@@ -240,7 +243,11 @@ const renderLinkIcon = (
   scale: number,
   renderEnvironment: RenderEnvironment,
 ) => {
-  if (element.link && !appState.selectedElementIds[element.id]) {
+  if (
+    element.link &&
+    !isMarkdownCardElement(element) &&
+    !appState.selectedElementIds[element.id]
+  ) {
     const [x1, y1, x2, y2] = getElementAbsoluteCoords(element, elementsMap);
     const [x, y, width, height] = getLinkHandleFromCoords(
       [
