@@ -150,8 +150,26 @@ const useServerDocsSync = () => {
     }
     let last = "";
     return api.onChange((elements) => {
-      if (!current || loading.current) {
+      if (loading.current) {
         return;
+      }
+      if (!current) {
+        // A drawing nobody named yet is still saved, as drafts/<date-time>,
+        // from its first real edit (not the scene restored on load).
+        const sig0 = elements.map((e) => `${e.id}:${e.version}`).join(",");
+        const first = last === "";
+        last = sig0;
+        if (first || !elements.some((e) => !e.isDeleted)) {
+          return;
+        }
+        last = "";
+        const d = new Date();
+        const pad = (n: number) => String(n).padStart(2, "0");
+        setCurrent(
+          `drafts/${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
+            d.getDate(),
+          )}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`,
+        );
       }
       const sig = elements.map((e) => `${e.id}:${e.version}`).join(",");
       if (sig === last) {
@@ -161,7 +179,7 @@ const useServerDocsSync = () => {
       if (saving.current) {
         window.clearTimeout(saving.current);
       }
-      const name = current;
+      const name = current as string;
       saving.current = window.setTimeout(() => {
         save(name).catch(() => {});
       }, AUTOSAVE_MS);
@@ -317,13 +335,16 @@ export const ServerDocsBadge: React.FC = () => {
         bottom: 8,
         left: "50%",
         transform: "translateX(-50%)",
-        fontSize: 12,
-        opacity: 0.7,
+        fontSize: 13,
+        opacity: 0.85,
+        padding: "2px 8px",
+        borderRadius: 6,
+        background: "var(--island-bg-color, rgba(255,255,255,0.8))",
         pointerEvents: "none",
         zIndex: 5,
       }}
     >
-      {name} — {status || "autosave on"}
+      {name} · autosaves · {status || "ready"}
     </div>
   );
 };

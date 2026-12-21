@@ -30,6 +30,7 @@ const STORE_DIR = path.resolve(
 );
 const HISTORY_DIR = path.join(STORE_DIR, ".history");
 const HISTORY_KEEP = 30;
+const HISTORY_EVERY_MS = 5 * 60 * 1000;
 const MAX_BODY = 50 * 1024 * 1024;
 
 const TYPES = {
@@ -97,7 +98,7 @@ async function listDocs(dir = STORE_DIR, prefix = "") {
   return out;
 }
 
-async function keepHistory(name) {
+async function keepHistory(name, force = false) {
   const from = docPath(name);
   try {
     await fs.access(from);
@@ -106,6 +107,17 @@ async function keepHistory(name) {
   }
   await fs.mkdir(HISTORY_DIR, { recursive: true });
   const flat = name.replace(/\//g, "__");
+  // Autosave writes every few seconds: keep at most one copy per
+  // HISTORY_EVERY_MS, so the history spans hours, not minutes.
+  const mine = (await fs.readdir(HISTORY_DIR))
+    .filter((f) => f.startsWith(`${flat}--`))
+    .sort();
+  if (mine.length && !force) {
+    const st = await fs.stat(path.join(HISTORY_DIR, mine[mine.length - 1]));
+    if (Date.now() - st.mtimeMs < HISTORY_EVERY_MS) {
+      return;
+    }
+  }
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   await fs.copyFile(
     from,
@@ -180,7 +192,7 @@ async function api(req, res, rest) {
     return send(res, 200, { name, saved: new Date().toISOString() });
   }
   if (req.method === "DELETE") {
-    await keepHistory(name);
+    await keepHistory(name, true);
     await fs.rm(file, { force: true });
     return send(res, 200, { name, deleted: true });
   }
