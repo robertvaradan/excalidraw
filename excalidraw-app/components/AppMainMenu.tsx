@@ -15,6 +15,7 @@ import { LanguageList } from "../app-language/LanguageList";
 import { isExcalidrawPlusSignedUser } from "../app_constants";
 
 import { saveDebugState } from "./DebugCanvas";
+import { ServerDocsMenuItems } from "./ServerDocs";
 
 export const AppMainMenu: React.FC<{
   onCollabDialogOpen: () => any;
@@ -26,6 +27,8 @@ export const AppMainMenu: React.FC<{
   const { t } = useI18n();
   return (
     <MainMenu>
+      <ServerDocsMenuItems />
+      <MainMenu.Separator />
       <MainMenu.DefaultItems.LoadScene />
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
